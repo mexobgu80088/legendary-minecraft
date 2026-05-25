@@ -1,0 +1,367 @@
+import os
+
+# Create HTML content for a comprehensive Design & Architecture document
+html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project VoxelStrike: GDD & Technical Architecture Documentation</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm 15mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 9pt;
+                color: #718096;
+            }
+            @bottom-left {
+                content: "VoxelStrike Technical Design Document";
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 9pt;
+                color: #718096;
+            }
+        }
+        
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.6;
+            color: #2d3748;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Cover Page Styling using negative margins to break full bleed */
+        .cover-page {
+            margin: -20mm -15mm 20mm -15mm;
+            padding: 40mm 20mm;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: #ffffff;
+            text-align: center;
+            page-break-after: always;
+        }
+
+        .cover-page h1 {
+            font-size: 28pt;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #f7fafc;
+        }
+
+        .cover-page .subtitle {
+            font-size: 14pt;
+            color: #cbd5e0;
+            margin-bottom: 30mm;
+            font-weight: 300;
+        }
+
+        .cover-page .metadata {
+            margin-top: 20mm;
+            font-size: 11pt;
+            color: #a0aec0;
+            line-height: 1.8;
+        }
+
+        .section-title {
+            page-break-before: always;
+        }
+
+        h1, h2, h3, h4 {
+            color: #1a202c;
+            font-weight: 700;
+            page-break-after: avoid;
+        }
+
+        h1 {
+            font-size: 20pt;
+            border-bottom: 2px solid #4a5568;
+            padding-bottom: 6px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #2b6cb0;
+            border-left: 4px solid #2b6cb0;
+            padding-left: 10px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 11.5pt;
+            color: #2d3748;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Data Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 9.5pt;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #edf2f7;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+
+        /* Technical Code Blocks */
+        code, pre {
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            font-size: 9pt;
+        }
+
+        pre {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #4a5568;
+            padding: 12px;
+            overflow: hidden;
+            white-space: pre-wrap;
+            margin: 15px 0;
+            page-break-inside: avoid;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 12px 15px;
+            margin: 15px 0;
+            font-size: 10pt;
+            page-break-inside: avoid;
+        }
+
+        .callout-title {
+            font-weight: bold;
+            color: #2b6cb0;
+            margin-bottom: 5px;
+        }
+
+        .math {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: bold;
+            color: #1a202c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cover-page">
+        <h1>VoxelStrike</h1>
+        <div class="subtitle">Game Design Document & Technical Architecture</div>
+        <div class="metadata">
+            <strong>Engine:</strong> Unreal Engine 5 (C++ / Enhanced Input)<br>
+            <strong>Platform:</strong> PC (Steamworks / Dedicated Servers)<br>
+            <strong>Version:</strong> 1.0.0<br>
+            <strong>Date:</strong> May 2026<br>
+            <strong>Author:</strong> Lead Core Architect
+        </div>
+    </div>
+
+    <h1>1. Executive Summary & Vision</h1>
+    <p>
+        <strong>VoxelStrike</strong> is a next-generation sandbox survival game bridging the creative freedom of infinite, dynamic voxel environments with the ultra-refined feedback loops of tactical AAA first-person shooters. Instead of traditional retro or low-fidelity block designs, VoxelStrike targets a hyper-realistic visual profile through Unreal Engine 5's Lumen global illumination and custom high-resolution stylized materials mapped to fully destructible voxel geometry.
+    </p>
+    <p>
+        Players navigate a harsh, procedurally generated landscape littered with abandoned military sectors, complex cave subterranean layers, and hostile NPC factions. The game balances high-stakes gunplay (recoil management, physical ammunition physics, tactical leaning, and sliding) with standard sandbox loops (base optimization, structure stability, automation grids, and gear tiers).
+    </p>
+
+    <h2>1.1 Architectural Target Matrix</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>System Layer</th>
+                <th>Target Mechanics</th>
+                <th>Underlying Framework / Technology</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Terrain Engine</strong></td>
+                <td>Infinite streaming, multi-octave noise biomes, destructible voxels</td>
+                <td>FastNoiseLite, Multi-threaded Greedy Meshing, Voxel Plugin SDK</td>
+            </tr>
+            <tr>
+                <td><strong>Player Movement</strong></td>
+                <td>AAA Tactical movement: sliding, leaning, proning, dynamic mantling</td>
+                <td>Custom Kinematic Character Controller extensions in C++</td>
+            </tr>
+            <tr>
+                <td><strong>Combat & Physics</strong></td>
+                <td>Ballistic drop, atmospheric drag, penetrative structural damage</td>
+                <td>Line-trace hybrid projectile pooling, Chaos Physics API</td>
+            </tr>
+            <tr>
+                <td><strong>Automation & Grid</strong></td>
+                <td>Electrical relays, automated base defense turrets, farming matrix</td>
+                <td>Directional Graph Iteration Component (Acyclic dependency logic)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h1 class="section-title">2. Procedural World Generation Architecture</h1>
+    <p>
+        The world coordinates map out into infinite discrete structural blocks called <strong>Chunks</strong>, sized at <span class="math">32 &times; 32 &times; 32</span> voxels. Terrain elevation, surface density, and cave networks are derived deterministically using a multi-layered noise synthesis profile.
+    </p>
+
+    <h2>2.1 Mathematical Density Function</h2>
+    <p>
+        To combine large-scale mountains with localized flatlands and underground tunnels, the core voxel density calculation uses a composite mathematical density function evaluated per coordinate point <span class="math">(x, y, z)</span>:
+    </p>
+    <div style="text-align:center; margin:1em 0; font-size:1.1em;">
+        <span class="math">D(x, y, z) = BaseHeight(x, y) - z + &sum; (1/f<sup>n</sup>) &middot; Noise(x &middot; f<sup>n</sup>, y &middot; f<sup>n</sup>) + CaveFilter(x, y, z)</span>
+    </div>
+    <p>
+        Where the heightmap data is modulated by continuous biome interpolation vectors, preventing jarring structural cliffs at biome intersections. 
+    </p>
+
+    <h2>2.2 Biome Ecosystem Definitions</h2>
+    <ul>
+        <li><strong>Forest Zone:</strong> Dense organic foliage distribution, rich soil and subterranean iron layers, standard atmospheric temperature.</li>
+        <li><strong>Desert Expanse:</strong> High heat index depleting hydration metrics. Complex surface sand physics with highly exposed deep rock strata.</li>
+        <li><strong>Mountain Peak:</strong> Extreme vertical scaling, sub-zero temperatures triggering cold damage patterns, heavy coal and titanium deposits.</li>
+        <li><strong>Military Ruin Zone:</strong> Hardened structural voxel templates (concrete, reinforced steel rebar) containing high-tier military loot caches, guarded by hostile AI groups.</li>
+    </ul>
+
+    <div class="callout">
+        <div class="callout-title">Optimization Notice: Greedy Meshing Pipeline</div>
+        To maintain 4K 60FPS across dense procedural areas, internal hidden block faces are discarded completely. Intersecting identical blocks are merged into unified large polygonal faces during runtime mesh extraction, reducing overall vertex counts by up to 85% before feeding the geometry buffers into the GPU.
+    </div>
+
+    <h1 class="section-title">3. Tactical First-Person Controller</h1>
+    <p>
+        The movement framework completely bypasses arcade movement paradigms in favor of momentum-based weight tracking. Turning, rapid pacing shifts, and aiming down sights directly apply kinematic sway offsets onto the viewport cameras.
+    </p>
+
+    <h2>3.1 Core State Transitions</h2>
+    <p>
+        The player state machine transitions fluidly through a series of structural configurations to execute realistic actions, detailed below:
+    </p>
+    <pre>
+[Stand / Idle] -- (Hold Shift + Move) --> [Sprint]
+      |                                      |
+(Press Crouch)                        (Press Crouch)
+      v                                      v
+ [Crouch]                              [Tactical Slide]
+      |                                      |
+(Press Prone)                         (Slide Expiry Duration)
+      v                                      v
+  [Prone]                                 [Crouch]</pre>
+
+    <h2>3.2 Real-time Weapon Mechanics</h2>
+    <p>
+        Firearms are simulated via a unified physics model. Upon trigger pull, a dedicated tracking payload calculates drag vectors over time, computing realistic projectile bullet drop curves:
+    </p>
+    <div style="text-align:center; margin:1em 0; font-size:1.1em;">
+        <span class="math">V<sub>next</sub> = V<sub>current</sub> - (DragCoefficient &middot; V<sub>current</sub><sup>2</sup> &middot; &Delta;t)</span>
+    </div>
+    <p>
+        The system queries voxel surface hard-points on impact, running material penetration checks to assess whether a bullet can penetrate lightweight structures (like wood panels) or shatter against heavy blocks (like reinforced concrete).
+    </p>
+
+    <h1 class="section-title">4. Ecosystem and Autonomous AI Behavior</h1>
+    <p>
+        Enemies do not simply spawn and walk directly toward the character; they operate via an event-driven sensory perception pipeline processing acoustic signatures and vision cones.
+    </p>
+
+    <h2>4.1 Sensory Threat Vector</h2>
+    <p>
+        AI units listen to world-space auditory signals. Discharging an unsuppressed weapon broadcast a noise event footprint within an explicitly mapped radial volume:
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Weapon System Category</th>
+                <th>Auditory Footprint Radius</th>
+                <th>Visual Awareness Reaction Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>9mm Tactical Pistol</td>
+                <td>45 Meters</td>
+                <td>0.45 Seconds</td>
+            </tr>
+            <tr>
+                <td>5.56mm Assault Rifle</td>
+                <td>180 Meters</td>
+                <td>0.15 Seconds</td>
+            </tr>
+            <tr>
+                <td>12-Gauge Combat Shotgun</td>
+                <td>250 Meters</td>
+                <td>0.10 Seconds</td>
+            </tr>
+            <tr>
+                <td>Suppressed Submachine Gun</td>
+                <td>15 Meters</td>
+                <td>0.80 Seconds</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4.2 Survival Simulation Parameters</h2>
+    <p>
+        The character context relies on four ticking system loops that update iteratively every game second:
+    </p>
+    <ol>
+        <li><strong>Metabolic Rate Loop:</strong> Depletes hunger and hydration values based on active movement velocities (e.g., higher depletion during climbing or sliding).</li>
+        <li><strong>Core Temperature Tracking:</strong> Evaluates world position biome parameters against clothing heat shielding metrics to prevent localized hypothermia.</li>
+        <li><strong>Stamina Pool:</strong> Consumed during sprinting, sliding, jumping, and melee weapon swings; directly reduces weapon stabilization during high exertion.</li>
+        <li><strong>Dynamic Save/Load Compression:</strong> Encodes dirty block updates using a Run-Length Encoding (RLE) bitstream sequence to keep world file saves compact and lightning-fast.</li>
+    </ol>
+
+</body>
+</html>
+"""
+
+# Output file path
+output_path = "VoxelStrike_Technical_GDD.html"
+
+# Write the content to a file
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path}")
